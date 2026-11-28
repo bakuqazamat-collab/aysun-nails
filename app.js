@@ -125,7 +125,7 @@ function openDesign(id){
 }
 
 // ---------- ekranlar ----------
-let tab = 'home', filter = 'hamısı', lab = {shape:'almond',fin:'glazed',c:'#efb7c0',c2:'#ffffff',dec:'none'};
+let tab = 'home', filter = 'hamısı', lab = {shape:'square',fin:'glazed',c:'#efb7c0',c2:'#ffffff',dec:'none'};
 const V = {};
 
 V.home = () => {

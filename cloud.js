@@ -59,7 +59,7 @@ async function brandVideo(blob){
 }
 
 // ---------- ekran ----------
-const IDEAS = ['Albalı rəngli dırnaqlar, bir barmaqda qızılı ürək','Süd rəngli fon, kiçik 3D inci güllər','Qarpız mövzusu, əl ilə çəkilmiş','Qara mat, üstündə qızılı ay və ulduzlar','Pastel göy fon, ağ çobanyastığı','Qəhvə və karamel tonları, mərmər naxışı'];
+const IDEAS = ['Kvadrat, nazik ağ frenç','Süd rəngli, sədəf parıltılı','Tünd albalı rəngi, parlaq','Nude fon, bir barmaqda nazik qızılı xətt','Pudra çəhrayısı, sadə','Mat şokolad rəngi'];
 let status = null, polling = false;
 
 V.create = () => {

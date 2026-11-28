@@ -1,5 +1,6 @@
 // Aysunun istəkləri yerinə yetiriləndə bura sətir əlavə olunur (ən yenisi yuxarıda).
 const NEWS = [
+ ['2026-11-28', 'İlk 15 dizayn kvadrat formadadır, yeni bəzək əşyaları ilə. Sadə və zərif.'],
  ['2026-11-28', 'İdeyalar: real görünüşlü fotolar və çoxlu yeni dizayn.'],
  ['2026-11-28', '⚙️ Ayarlarda proqramın rəngini dəyişmək olur.'],
  ['2026-11-28', '“Yarat” bölməsi: öz şəkil və videonu yaratmaq (qoşulur).'],
