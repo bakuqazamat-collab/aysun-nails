@@ -111,7 +111,7 @@ const dCard = d => `<div class="card tap dcard" data-design="${d.id}">${pic(d)}<
 function openDesign(id){
   const d = findDesign(id); if(!d) return;
   const price = store.get('dprice', {})[id] || '';
-  const p = sheet(`<h1 class="shine">${esc(d.n)}</h1><p>${d.from?`<span class="badge">🌍 ${esc(d.from)}</span>`:''}<span class="badge">${SHAPES[d.shape]}</span><span class="badge">${FINISHES[d.fin]}</span></p><div class="card hero" style="margin-top:12px;padding:8px">${pic(d)}</div>${PHOTO_IDS.has(d.id)?'<p class="mut" style="margin:-4px 0 10px">İlham üçün foto (AI)</p>':''}<p>${esc(d.d||'Sizin yaratdığınız dizayn.')}</p>
+  const p = sheet(`<h1 class="shine">${esc(d.n)}</h1><p>${d.from?`<span class="badge">🌍 ${esc(d.from)}</span>`:''}<span class="badge">${SHAPES[d.shape]}</span><span class="badge">${FINISHES[d.fin]}</span></p><div class="card hero" style="margin-top:12px;padding:8px">${pic(d)}</div>${PHOTO_IDS.has(d.id)?'<p class="mut" style="margin:-4px 0 10px">İlham üçün foto (AI)</p>':''}<a class="btn" target="_blank" rel="noopener" href="https://www.pinterest.com/search/pins/?q=${encodeURIComponent(d.q || FINISHES[d.fin]+' nails '+d.shape)}" style="margin:0 0 12px">📌 Pinterest-də oxşarları</a><p>${esc(d.d||'Sizin yaratdığınız dizayn.')}</p>
   ${d.how?`<h2>Qısa addımlar</h2><ol class="steps">${d.how.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="mut">Təxmini vaxt: ${d.min} dəq. Material təlimatındakı qurutma vaxtına əməl edin.</p>`:''}
   <label>Bu dizayn üçün sizin qiymət (₼)</label><input type="number" inputmode="decimal" id="dp" value="${esc(price)}" placeholder="məs. 25">
   <h2>Xaricdən canlı referanslar</h2><p class="mut">Açılır: bu stildə ən yeni şəkil və videolar.</p>${links(d.q || FINISHES[d.fin]+' nails '+d.shape)}
@@ -141,6 +141,7 @@ V.home = () => {
   <div class="card hero tap" data-design="${d.id}"><span class="badge">✨ Günün dizaynı</span><div style="margin:8px 0">${pic(d)}</div><b>${esc(d.n)}</b>${d.from?` <span class="mut">· ${esc(d.from)}</span>`:''}</div>
   <div class="card tap" data-reel="${r.id}"><div class="row"><i class="ico">🎬</i><div class="grow"><span class="mut">Bu gün bunu çək</span><br><b>${esc(r.n)}</b></div><span>›</span></div></div>
   <div class="card"><div class="row"><i class="ico">${t[0]}</i><div class="grow"><span class="mut">Günün məsləhəti · ${t[1]}</span><br>${esc(t[2])}</div></div></div>
+  <button class="btn" data-go="samples" style="margin:0 0 12px">💗 Müştəri üçün nümunələr</button>
   <div class="tiles"><div class="card tile tap" data-go="lab"><i>🎨</i><b>Konstruktor</b><small>öz dizaynını yarat</small></div><div class="card tile tap" data-act="magic"><i>🎲</i><b>Sürpriz ideya</b><small>nə edim? sualına cavab</small></div><div class="card tile tap" data-go="appts"><i>🗓️</i><b>Yazılışlar</b><small>${ap.length?'bu gün: '+ap.length:'bu gün boşdur'}</small></div><div class="card tile tap" data-go="timer"><i>⏱️</i><b>Taymer</b><small>daha sürətli işlə</small></div></div>
   ${ap.length?`<h2>Bu günün müştəriləri</h2>${ap.map(a=>`<div class="card tap" data-go="appts"><b>${esc(a.time)}</b> · ${esc(a.name)} <span class="mut">${esc(a.service)}</span></div>`).join('')}`:''}
   <h2>İşə hazırlıq</h2><div class="card">${CHECKLIST.map((c,i)=>`<div class="check tap ${done.includes(i)?'on':''}" data-check="${i}"><i>${done.includes(i)?'✓':''}</i><span>${c}</span></div>`).join('')}<div class="bar"><b style="width:${done.length/CHECKLIST.length*100}%"></b></div></div>
@@ -152,7 +153,7 @@ V.ideas = () => {
   const list = filter==='hamısı' ? all : filter==='sevimlilər' ? all.filter(d=>favs().includes(d.id)) : DESIGNS.filter(d=>d.tag.includes(filter));
   return `<div><h1>Dünyadan <span class="shine">ideyalar</span></h1><p class="mut">Dizayna toxun: addımlar və xaricdən canlı referanslar.</p></div>
   <div class="two"><button class="btn" data-act="magic">🎲 Sürpriz</button><button class="btn ghost" data-go="lab">🎨 Konstruktor</button></div>
-  <div class="chips" style="margin-top:12px">${TAGS.map(t=>`<button class="chip ${t===filter?'on':''}" data-filter="${t}">${t}</button>`).join('')}</div>
+  <div class="chips" style="margin-top:12px">${TAGS.map(t=>`<button class="chip ${t===filter?'on':''}" data-filter="${t}">${t==='bakı'?'🔥 Bakıda populyar':t}</button>`).join('')}</div>
   <p class="mut" style="margin-bottom:8px">${list.length} dizayn</p><div class="grid">${list.map(dCard).join('') || '<p class="mut">Hələ boşdur. Bəyəndiyin dizaynda ♥ bas.</p>'}</div>
   <h2>🔥 Xaricdə indi axtar</h2><div class="card"><label style="margin-top:0">Mövzu seç</label><select id="qsel">${[['nail trends this month','Ayın trendləri'],['korean nail art','Koreya üslubu'],['japanese nail art','Yapon üslubu'],['russian manicure design','Rus manikürü işləri'],['bridal nails','Gəlin dırnaqları'],['short nails design','Qısa dırnaq'],['nail photography ideas hand poses','Əl pozaları (foto)'],['nail reels transition','Reels keçidləri']].map(([q,n])=>`<option value="${q}">${n}</option>`).join('')}</select><div id="qlinks">${links('nail trends this month')}</div></div>`;
 };
@@ -168,6 +169,7 @@ V.lab = () => {
 
 V.catalog = () => `<div><h1>Mənim <span class="shine">kataloqum</span></h1><p class="mut">Öz işlərinin şəkli. Müştəriyə göstər və ya göndər.</p></div>
   <label class="btn" style="color:#fff;font-size:16px">📷 İş şəkli əlavə et<input type="file" id="addph" accept="image/*" multiple hidden></label>
+  <button class="btn" data-go="samples">💗 Müştəri üçün nümunələr (Pinterest)</button>
   <div class="two" style="margin-top:10px"><button class="btn ghost" data-act="show">👀 Müştəri rejimi</button><button class="btn ghost" data-go="prices">💰 Qiymət siyahısı</button></div>
   <h2>İşlərim</h2><div class="photos" id="phgrid"></div><p class="mut" id="phempty" hidden>Hələ şəkil yoxdur. İlk işini əlavə et 💕<br>Şəkillər yalnız bu telefonda saxlanılır.</p>`;
 
@@ -365,7 +367,7 @@ async function clientMode(){
   const ph = await allWorks(), p = profile(), prices = store.get('dprice',{});
   let slides = ph.map(w=>`<div class="slide"><img src="${URL.createObjectURL(w.blob)}" alt=""><h2>${esc(w.title)}</h2>${w.price?`<p class="shine" style="font-size:26px;font-weight:700">${esc(w.price)} ₼</p>`:''}</div>`);
   const fav = favs().map(findDesign).filter(Boolean);
-  slides = slides.concat((fav.length||ph.length ? fav : DESIGNS.slice(0,40)).map(d=>`<div class="slide"><p class="mut">${PHOTO_IDS.has(d.id)?'İlham üçün foto (AI)':'İlham üçün eskiz'}</p><div style="width:100%;max-width:min(420px,52vh)">${pic(d)}</div><h1>${esc(d.n)}</h1><p class="mut">${SHAPES[d.shape]} · ${FINISHES[d.fin]}</p>${prices[d.id]?`<p class="shine" style="font-size:26px;font-weight:700">${esc(prices[d.id])} ₼</p>`:''}</div>`));
+  slides = slides.concat((fav.length||ph.length ? fav : DESIGNS.filter(d=>d.tag.includes('bakı'))).map(d=>`<div class="slide"><p class="mut">${PHOTO_IDS.has(d.id)?'İlham üçün foto (AI)':'İlham üçün eskiz'}</p><div style="width:100%;max-width:min(420px,52vh)">${pic(d)}</div><h1>${esc(d.n)}</h1><p class="mut">${SHAPES[d.shape]} · ${FINISHES[d.fin]}</p>${prices[d.id]?`<p class="shine" style="font-size:26px;font-weight:700">${esc(prices[d.id])} ₼</p>`:''}</div>`));
   const el = $('#show');
   el.innerHTML = `<header><b class="shine" style="font-size:20px">${esc(p.salon||p.name||'Kataloq')}</b><button class="x" id="shx" aria-label="Bağla">✕</button></header><div class="slides">${slides.join('')}</div><p class="mut" style="text-align:center;padding:8px 0 calc(env(safe-area-inset-bottom) + 14px)">‹ sürüşdürün ›</p>`;
   el.classList.add('on'); $('#shx').onclick = () => el.classList.remove('on');

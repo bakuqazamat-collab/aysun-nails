@@ -1,5 +1,8 @@
 // Aysunun istəkləri yerinə yetiriləndə bura sətir əlavə olunur (ən yenisi yuxarıda).
 const NEWS = [
+ ['2026-11-28', '💗 “Müştəri üçün nümunələr”: bir toxunuşla Pinterest-də oxşar modellər.'],
+ ['2026-11-28', '🔥 “Bakıda populyar” nümunələri əlavə olundu.'],
+ ['2026-11-28', 'Yeni üzük və yeni əl duruşu.'],
  ['2026-11-28', 'İlk 15 dizayn kvadrat formadadır, yeni bəzək əşyaları ilə. Sadə və zərif.'],
  ['2026-11-28', 'İdeyalar: real görünüşlü fotolar və çoxlu yeni dizayn.'],
  ['2026-11-28', '⚙️ Ayarlarda proqramın rəngini dəyişmək olur.'],

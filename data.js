@@ -37,7 +37,7 @@ const DESIGNS = [
  {id:'glitterx',n:'Bayram parıltısı',from:'ABŞ',tag:['bayram','gecə','qış'],shape:'stiletto',fin:'glitter',c:'#b8924a',dec:'none',min:85,q:'new year glitter nails',d:'Yeni il və ad günləri üçün.',how:['Yaxın tonda baza','Sıx parıltılı geli ucdan yuxarı','İki qat top ilə hamarlayın']}
 ];
 
-const TAGS = ['hamısı','klassik','sevimlilər','trend','zərif','toy','ofis','gecə','yay','payız','qış','bayram','cəsarətli'];
+const TAGS = ['hamısı','bakı','klassik','sevimlilər','trend','zərif','toy','ofis','gecə','yay','payız','qış','bayram','cəsarətli'];
 
 // Reels ideyaları
 const REELS = [
