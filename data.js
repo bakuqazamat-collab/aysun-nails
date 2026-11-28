@@ -11,7 +11,7 @@ const COLORS = [
 
 // c = əsas rəng, c2 = ikinci rəng, q = xaricdə axtarış sözü (ingiliscə)
 const DESIGNS = [
- {id:'glazed',n:'Glazed Donut',from:'ABŞ',tag:['trend','zərif','toy'],shape:'almond',fin:'glazed',c:'#f1ddd6',dec:'none',min:75,q:'glazed donut nails',d:'Süd rəngli əsas üzərində sədəf parıltısı. Hər geyimə yaraşır.',how:['Süd-çəhrayı şəffaf əsas çəkin','Parlaq topu qurudun (yapışqan qatsız)','Ağ sədəf tozunu yumşaq sürtün','Yenidən top ilə möhürləyin']},
+ {id:'glazed',n:'Glazed Donut',from:'ABŞ',tag:['trend','zərif','toy'],shape:'almond',fin:'glazed',c:'#f1ddd6',dec:'none',min:75,q:'glazed donut nails',d:'Süd rəngli əsas üzərində sədəf parıltısı. Hər geyimə yaraşır.',how:['Süd-çəhrayı əsas çəkin','Parlaq topu qurudun (yapışqan qatsız)','Ağ sədəf tozunu yumşaq sürtün','Yenidən top ilə möhürləyin']},
  {id:'cherry',n:'Albalı qırmızısı',from:'Fransa',tag:['trend','klassik','qısa'],shape:'squoval',fin:'glossy',c:'#6e0f23',dec:'none',min:60,q:'cherry red nails',d:'Dərin albalı rəngi, güzgü kimi parıltı. Qısa dırnaqda çox bahalı görünür.',how:['Kutikula xəttini təmiz işləyin','İki nazik qat çəkin','Ucları möhürləyin','Qalın parlaq top']},
  {id:'cateye',n:'Velur pişik gözü',from:'Koreya',tag:['trend','gecə'],shape:'almond',fin:'cat',c:'#4b1d4f',dec:'none',min:80,q:'velvet cat eye nails korean',d:'Maqnit gel ilə məxmər effekti. Videoda əl tərpənəndə parıltı gəzir.',how:['Tünd əsas qat','Maqnit gel çəkin','Maqniti iki tərəfdən 5–7 san. tutun (velur effekti)','Dərhal lampada qurudun']},
  {id:'chrome',n:'Gümüşü xrom',from:'ABŞ',tag:['trend','gecə','cəsarətli'],shape:'coffin',fin:'chrome',c:'#c3c6cf',dec:'none',min:80,q:'silver chrome nails',d:'Güzgü effekti. Reels üçün ən cəlbedici dizaynlardan biri.',how:['Hamar səth hazırlayın','Yapışqansız topu qurudun','Xrom tozunu silikon aplikatorla sürtün','Tozu təmizləyib kənarları möhürləyin']},
@@ -28,16 +28,16 @@ const DESIGNS = [
  {id:'mattegold',n:'Mat qara və qızıl',from:'BƏƏ',tag:['gecə','cəsarətli','qış'],shape:'coffin',fin:'matte',c:'#121014',dec:'gold',min:95,q:'matte black gold foil nails',d:'Mat fonda qızıl folqa. Kontrast çox gözəldir.',how:['Qara baza','Folqanı yapışqan qata nazik toxundurun','Mat top','İstəsəniz folqanın üstünə parlaq top']},
  {id:'marble',n:'Mərmər',from:'İtaliya',tag:['zərif','ofis','qış'],shape:'oval',fin:'glossy',c:'#eee8e4',dec:'marble',min:95,q:'marble nails elegant',d:'Ağ daş teksturası, nazik damarlar.',how:['Süd rəngli yaş qat','Nazik fırça ilə boz damarlar','Spirtlə yüngülcə yayın','Bir az qızılı xətt, top']},
  {id:'leopard',n:'Leopard vurğu',from:'ABŞ',tag:['trend','cəsarətli','payız'],shape:'almond',fin:'glossy',c:'#c98f62',dec:'leopard',min:95,q:'leopard print nails trend',d:'Bir neçə barmaqda leopard naxışı.',how:['Karamel baza','Nizamsız tünd qəhvəyi ləkələr','Ətrafına qara yarımdairələr','Top']},
- {id:'bow',n:'Bantik (coquette)',from:'ABŞ',tag:['trend','zərif','yay'],shape:'almond',fin:'jelly',c:'#f2c4cd',dec:'bow',min:85,q:'coquette bow nails',d:'Romantik bantiklər. Gənc müştərilər çox sevir.',how:['Şəffaf çəhrayı baza','Liner ilə iki ilgək və iki lent','Mərkəzə kiçik inci','Top']},
+ {id:'bow',n:'Bantik (coquette)',from:'ABŞ',tag:['trend','zərif','yay'],shape:'almond',fin:'jelly',c:'#f2c4cd',dec:'bow',min:85,q:'coquette bow nails',d:'Romantik bantiklər. Gənc müştərilər çox sevir.',how:['Tam örtüklü çəhrayı baza','Liner ilə iki ilgək və iki lent','Mərkəzə kiçik inci','Top']},
  {id:'hearts',n:'Mini ürəklər',from:'Koreya',tag:['zərif','qısa','bayram'],shape:'round',fin:'glossy',c:'#e8c0b3',dec:'hearts',min:75,q:'tiny heart nails',d:'Nude fonda kiçik qırmızı ürəklər.',how:['Nude baza','İki nöqtə qoyun','Fırça ilə aşağı birləşdirin','Top']},
  {id:'star',n:'Ulduzlu gecə',from:'Koreya',tag:['gecə','bayram','qış'],shape:'almond',fin:'cat',c:'#16245c',dec:'stars',min:100,q:'starry night nails cat eye',d:'Tünd mavi pişik gözü və kiçik ulduzlar.',how:['Pişik gözü effekti','Ağ/gümüşü liner ilə 4 uclu ulduz','Bir neçə kiçik nöqtə','Top']},
  {id:'dots',n:'Polka nöqtələr',from:'Fransa',tag:['trend','yay','qısa'],shape:'squoval',fin:'glossy',c:'#f3ece6',dec:'dots',min:70,q:'polka dot nails',d:'Retro nöqtələr. Tez hazır olur.',how:['Süd rəngli baza','Dots aləti ilə bərabər nöqtələr','Top']},
  {id:'lines',n:'Qızılı xətlər',from:'İspaniya',tag:['ofis','zərif'],shape:'coffin',fin:'matte',c:'#dcb09a',dec:'lines',min:75,q:'minimalist line art nails',d:'Minimalist dalğalı xətlər.',how:['Nude baza','Uzun liner fırçası ilə bir hərəkətdə xətt','Mat və ya parlaq top']},
- {id:'jellyred',n:'Jele qırmızı',from:'Çin',tag:['trend','yay'],shape:'oval',fin:'jelly',c:'#d8263f',dec:'none',min:60,q:'jelly nails red',d:'Konfet kimi yarışəffaf rəng.',how:['Şəffaf baza + bir damcı rəngli gel','2 qat','Çox parlaq top']},
+ {id:'jellyred',n:'Parlaq mərcan',from:'Çin',tag:['trend','yay'],shape:'oval',fin:'jelly',c:'#d8263f',dec:'none',min:60,q:'jelly nails red',d:'Canlı mərcan rəngi, yay üçün.',how:['Baza','İki nazik qat rəng','Çox parlaq top']},
  {id:'glitterx',n:'Bayram parıltısı',from:'ABŞ',tag:['bayram','gecə','qış'],shape:'stiletto',fin:'glitter',c:'#b8924a',dec:'none',min:85,q:'new year glitter nails',d:'Yeni il və ad günləri üçün.',how:['Yaxın tonda baza','Sıx parıltılı geli ucdan yuxarı','İki qat top ilə hamarlayın']}
 ];
 
-const TAGS = ['hamısı','sevimlilər','trend','zərif','toy','qısa','ofis','gecə','yay','payız','qış','bayram','cəsarətli','klassik'];
+const TAGS = ['hamısı','sevimlilər','trend','zərif','toy','ofis','gecə','yay','payız','qış','bayram','cəsarətli','klassik'];
 
 // Reels ideyaları
 const REELS = [

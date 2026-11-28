@@ -68,6 +68,9 @@ function nails(d){
   return `<svg class="nails" viewBox="0 0 360 190" role="img" aria-label="${esc(d.n||'Dizayn')}">${pos.map(([x,y,r,s],i)=>`<g transform="translate(${x} ${y}) rotate(${r} 32 130) translate(32 70) scale(${s}) translate(-32 -70)">${nailBody(d,i)}</g>`).join('')}</svg>`;
 }
 
+// həqiqi foto varsa onu göstər, yoxdursa (öz dizaynın) eskiz
+const pic = d => PHOTO_IDS.has(d.id) ? `<img class="dimg" src="ideyalar/${d.id}.jpg" alt="${esc(d.n)}" loading="lazy" decoding="async">` : nails(d);
+
 // ---------- effektlər ----------
 const cv = $('#fx'), cx = cv.getContext('2d'); let parts = [], running = false;
 function burst(x, y, n=14){
@@ -104,11 +107,11 @@ const favs = () => store.get('favs', []);
 const myDesigns = () => store.get('mine', []);
 const findDesign = id => DESIGNS.find(d=>d.id===id) || myDesigns().find(d=>d.id===id);
 function toggleFav(id){ const f=favs(), i=f.indexOf(id); i<0 ? f.push(id) : f.splice(i,1); store.set('favs',f); return i<0; }
-const dCard = d => `<div class="card tap dcard" data-design="${d.id}">${nails(d)}<b>${esc(d.n)}</b><small>${d.from ? '🌍 '+esc(d.from)+' · ' : ''}${SHAPES[d.shape]}</small><button class="fav ${favs().includes(d.id)?'on':''}" data-fav="${d.id}" aria-label="Sevimlilərə">♥</button></div>`;
+const dCard = d => `<div class="card tap dcard" data-design="${d.id}">${pic(d)}<b>${esc(d.n)}</b><small>${d.from ? '🌍 '+esc(d.from)+' · ' : ''}${SHAPES[d.shape]}</small><button class="fav ${favs().includes(d.id)?'on':''}" data-fav="${d.id}" aria-label="Sevimlilərə">♥</button></div>`;
 function openDesign(id){
   const d = findDesign(id); if(!d) return;
   const price = store.get('dprice', {})[id] || '';
-  const p = sheet(`<h1 class="shine">${esc(d.n)}</h1><p>${d.from?`<span class="badge">🌍 ${esc(d.from)}</span>`:''}<span class="badge">${SHAPES[d.shape]}</span><span class="badge">${FINISHES[d.fin]}</span></p><div class="card hero" style="margin-top:12px">${nails(d)}</div><p>${esc(d.d||'Sizin yaratdığınız dizayn.')}</p>
+  const p = sheet(`<h1 class="shine">${esc(d.n)}</h1><p>${d.from?`<span class="badge">🌍 ${esc(d.from)}</span>`:''}<span class="badge">${SHAPES[d.shape]}</span><span class="badge">${FINISHES[d.fin]}</span></p><div class="card hero" style="margin-top:12px;padding:8px">${pic(d)}</div>${PHOTO_IDS.has(d.id)?'<p class="mut" style="margin:-4px 0 10px">İlham üçün foto (AI)</p>':''}<p>${esc(d.d||'Sizin yaratdığınız dizayn.')}</p>
   ${d.how?`<h2>Qısa addımlar</h2><ol class="steps">${d.how.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="mut">Təxmini vaxt: ${d.min} dəq. Material təlimatındakı qurutma vaxtına əməl edin.</p>`:''}
   <label>Bu dizayn üçün sizin qiymət (₼)</label><input type="number" inputmode="decimal" id="dp" value="${esc(price)}" placeholder="məs. 25">
   <h2>Xaricdən canlı referanslar</h2><p class="mut">Açılır: bu stildə ən yeni şəkil və videolar.</p>${links(d.q || FINISHES[d.fin]+' nails '+d.shape)}
@@ -132,16 +135,16 @@ V.home = () => {
   const ap = store.get('appts', []).filter(a=>a.date===today()).sort((a,b)=>a.time.localeCompare(b.time));
   const done = store.get('check_'+today(), []);
   const post = ofDay(POSTS);
-  return `<div><p class="mut">${hi} 🌸</p><h1><span class="shine">${esc(p.name||'Gözəl usta')}</span></h1></div>
+  return `<div class="head"><button class="gear" data-act="settings" aria-label="Ayarlar">⚙️</button><p class="mut">${hi} 🌸</p><h1><span class="shine">${esc(p.name||'Gözəl usta')}</span></h1></div>
   ${installHint()}
-  ${post?`<div class="card hero tap" data-go="content"><div class="row"><img src="${post.img}" alt="" style="width:76px;height:108px;object-fit:cover;border-radius:16px"><div class="grow"><span class="badge">🚀 Bu gün paylaş</span><br><b>${esc(post.title)}</b><br><span class="mut">hazır video və mətn</span></div><span>›</span></div></div>`:''}
-  <div class="card hero tap" data-design="${d.id}"><span class="badge">✨ Günün dizaynı</span>${nails(d)}<b>${esc(d.n)}</b> <span class="mut">· ${esc(d.from)}</span></div>
+  ${post?`<div class="card hero tap" data-go="content"><div class="row"><img src="${post.img}" alt="" style="width:76px;height:108px;object-fit:cover;border-radius:16px"><div class="grow"><span class="badge">🚀 Bu gün paylaş</span><br><b>${esc(post.title)}</b><br><span class="mut">hazır post və mətn</span></div><span>›</span></div></div>`:''}
+  <div class="card hero tap" data-design="${d.id}"><span class="badge">✨ Günün dizaynı</span><div style="margin:8px 0">${pic(d)}</div><b>${esc(d.n)}</b>${d.from?` <span class="mut">· ${esc(d.from)}</span>`:''}</div>
   <div class="card tap" data-reel="${r.id}"><div class="row"><i class="ico">🎬</i><div class="grow"><span class="mut">Bu gün bunu çək</span><br><b>${esc(r.n)}</b></div><span>›</span></div></div>
   <div class="card"><div class="row"><i class="ico">${t[0]}</i><div class="grow"><span class="mut">Günün məsləhəti · ${t[1]}</span><br>${esc(t[2])}</div></div></div>
   <div class="tiles"><div class="card tile tap" data-go="lab"><i>🎨</i><b>Konstruktor</b><small>öz dizaynını yarat</small></div><div class="card tile tap" data-act="magic"><i>🎲</i><b>Sürpriz ideya</b><small>nə edim? sualına cavab</small></div><div class="card tile tap" data-go="appts"><i>🗓️</i><b>Yazılışlar</b><small>${ap.length?'bu gün: '+ap.length:'bu gün boşdur'}</small></div><div class="card tile tap" data-go="timer"><i>⏱️</i><b>Taymer</b><small>daha sürətli işlə</small></div></div>
   ${ap.length?`<h2>Bu günün müştəriləri</h2>${ap.map(a=>`<div class="card tap" data-go="appts"><b>${esc(a.time)}</b> · ${esc(a.name)} <span class="mut">${esc(a.service)}</span></div>`).join('')}`:''}
   <h2>İşə hazırlıq</h2><div class="card">${CHECKLIST.map((c,i)=>`<div class="check tap ${done.includes(i)?'on':''}" data-check="${i}"><i>${done.includes(i)?'✓':''}</i><span>${c}</span></div>`).join('')}<div class="bar"><b style="width:${done.length/CHECKLIST.length*100}%"></b></div></div>
-  <button class="btn ghost" data-act="settings">⚙️ Adım və ayarlar</button>`;
+  <button class="btn ghost" data-act="settings">⚙️ Ayarlar: rəng və adım</button>`;
 };
 
 V.ideas = () => {
@@ -150,7 +153,7 @@ V.ideas = () => {
   return `<div><h1>Dünyadan <span class="shine">ideyalar</span></h1><p class="mut">Dizayna toxun: addımlar və xaricdən canlı referanslar.</p></div>
   <div class="two"><button class="btn" data-act="magic">🎲 Sürpriz</button><button class="btn ghost" data-go="lab">🎨 Konstruktor</button></div>
   <div class="chips" style="margin-top:12px">${TAGS.map(t=>`<button class="chip ${t===filter?'on':''}" data-filter="${t}">${t}</button>`).join('')}</div>
-  <div class="grid">${list.map(dCard).join('') || '<p class="mut">Hələ boşdur. Bəyəndiyin dizaynda ♥ bas.</p>'}</div>
+  <p class="mut" style="margin-bottom:8px">${list.length} dizayn</p><div class="grid">${list.map(dCard).join('') || '<p class="mut">Hələ boşdur. Bəyəndiyin dizaynda ♥ bas.</p>'}</div>
   <h2>🔥 Xaricdə indi axtar</h2><div class="card"><label style="margin-top:0">Mövzu seç</label><select id="qsel">${[['nail trends this month','Ayın trendləri'],['korean nail art','Koreya üslubu'],['japanese nail art','Yapon üslubu'],['russian manicure design','Rus manikürü işləri'],['bridal nails','Gəlin dırnaqları'],['short nails design','Qısa dırnaq'],['nail photography ideas hand poses','Əl pozaları (foto)'],['nail reels transition','Reels keçidləri']].map(([q,n])=>`<option value="${q}">${n}</option>`).join('')}</select><div id="qlinks">${links('nail trends this month')}</div></div>`;
 };
 
@@ -158,9 +161,9 @@ V.lab = () => {
   const sw = (key) => `<div class="swatches">${COLORS.map(([n,c])=>`<button class="sw ${lab[key]===c?'on':''}" style="background:${c}" data-lab="${key}" data-v="${c}" aria-label="${n}"></button>`).join('')}</div>`;
   const ch = (key, obj) => `<div class="wrap">${Object.entries(obj).map(([k,n])=>`<button class="chip ${lab[key]===k?'on':''}" data-lab="${key}" data-v="${k}">${n}</button>`).join('')}</div>`;
   return `<div><h1>Dizayn <span class="shine">konstruktoru</span></h1><p class="mut">Müştəriyə göstər: “belə olsun?”</p></div>
-  <div class="card hero" id="labview" style="position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:5;background:rgba(45,20,45,.92);animation:none">${nails(lab)}</div>
+  <div class="card hero" id="labview" style="position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:5;background:var(--sticky);animation:none">${nails(lab)}</div>
   <h2>Forma</h2>${ch('shape',SHAPES)}<h2>Effekt</h2>${ch('fin',FINISHES)}<h2>Rəng</h2>${sw('c')}<h2>İkinci rəng <span class="mut">(frenç, ombre, aura)</span></h2>${sw('c2')}<h2>Dekor</h2>${ch('dec',DECORS)}
-  <button class="btn" data-act="savelab">💾 Dizaynı yadda saxla</button><button class="btn ghost" data-act="magiclab">🎲 Təsadüfi qarışdır</button>`;
+  <button class="btn" data-act="realab">📸 Bunun real şəklini yarat</button><button class="btn ghost" data-act="savelab">💾 Dizaynı yadda saxla</button><button class="btn ghost" data-act="magiclab">🎲 Təsadüfi qarışdır</button>`;
 };
 
 V.catalog = () => `<div><h1>Mənim <span class="shine">kataloqum</span></h1><p class="mut">Öz işlərinin şəkli. Müştəriyə göstər və ya göndər.</p></div>
@@ -260,8 +263,8 @@ V.msgs = () => `<div><h1>💬 <span class="shine">Hazır mesajlar</span></h1><p 
 
 // ---------- hazır kontent və sifariş ----------
 const costSum = () => COSTS.reduce((a,c)=>a+c.usd,0).toFixed(2);
-V.content = () => `<div><h1>🚀 <span class="shine">Hazır postlar</span></h1><p class="mut">Üzərində “Aysun Nails PRO” yazılıb. Videonu paylaş, mətni kopyala.</p></div>
-  <button class="btn" data-act="wishpost">✍️ Yeni video / şəkil istəyirəm</button>
+V.content = () => `<div><h1>🚀 <span class="shine">Hazır postlar</span></h1><p class="mut">Üzərində “Aysun Nails PRO” yazılıb. Paylaş və mətni kopyala.</p></div>
+  <button class="btn" data-go="create">✨ Öz şəkil və videonu yarat</button>
   <div class="photos" style="margin-top:14px">${POSTS.map(p=>`<div class="ph tap" data-post="${p.id}" style="aspect-ratio:9/16"><img src="${p.img}" alt="${esc(p.title)}" loading="lazy"><div>${p.video?'▶️ ':''}${esc(p.title)}</div></div>`).join('')}</div>
   <h2>Yeni səhifə necə böyüyür</h2><div class="card"><ol class="steps">${['Instagram-da Reels, TikTok-da video paylaş: səni hələ tanımayanlara ən çox video göstərilir.','Hər gün 1 video, 2–3 həftə fasiləsiz. Sonra hansına çox baxıldığını yoxla və ona oxşarını sifariş et.','İlk saniyədə sual və ya seçim olsun: “1, 2, 3?”','Paylaşanda Instagram-ın öz kitabxanasından trend səs əlavə et.','Hər şərhə cavab ver.','Bakı heşteqləri və məkan əlavə et: müştəri yaxından gəlməlidir.'].map(x=>`<li>${x}</li>`).join('')}</ol></div>
   <div class="card"><b>⚠️ Vacib</b><p class="mut">Bu şəkillər süni intellektlə (AI) yaradılır. Onları “mənim işim” kimi göstərmə: müştəri eyni nəticəni gözləyib məyus ola bilər. “İlham / AI” yazısını saxla və paylaşanda AI etiketini yandır. Öz işlərin olduqca onları da tez-tez paylaş.</p></div>
@@ -280,12 +283,11 @@ function openPost(id){
   }
 }
 function costs(){
-  sheet(`<h2>🧾 Generasiya xərci</h2><div class="card hero big">$${costSum()}</div><div class="card">${COSTS.slice().reverse().map(c=>`<div class="check" style="justify-content:space-between"><span>${fmtDate(c.date)} · ${c.id==='icon'?'tətbiqin ikonu':c.id==='base'?'firma fonu':c.id.endsWith('-video')?'hərəkətli video':esc(POSTS.find(p=>p.id===c.id)?.title||'sınaq şəkli')}</span><b>$${c.usd.toFixed(2)}</b></div>`).join('')}</div><p class="mut">1 şəkil təxminən $0.02. Şəkildən hazırlanan video pulsuzdur.</p>`);
+  sheet(`<h2>🧾 Generasiya xərci</h2><div class="card hero big">$${costSum()}</div><div class="card">${COSTS.slice().reverse().map(c=>`<div class="check" style="justify-content:space-between"><span>${fmtDate(c.date)} · ${c.id==='icon'?'tətbiqin ikonu':c.id==='base'?'firma fonu':c.id==='ideas'?'ideya fotoları':c.id.endsWith('-video')?'hərəkətli video':esc(POSTS.find(p=>p.id===c.id)?.title||'sınaq şəkli')}</span><b>$${c.usd.toFixed(2)}</b></div>`).join('')}</div><p class="mut">1 şəkil təxminən $0.02. Şəkildən hazırlanan video pulsuzdur.</p>`);
 }
 
 // ---------- istəklər ----------
 const WISH = [
-  ['🎬','Video / şəkil','məs. içində kiçik inciləri olan süd rəngli dırnaqlar, video'],
   ['➕','Əlavə et','məs. proqrama pedikür dizaynları əlavə et'],
   ['✏️','Dəyiş','məs. yazılar daha böyük olsun'],
   ['🗑','Sil','məs. “Gəlir” bölməsi mənə lazım deyil'],
@@ -294,29 +296,30 @@ const WISH = [
 let wishKind = 0;
 V.wish = () => {
   const sent = store.get('wishes', []);
-  return `<div><h1>💌 <span class="shine">İstəyim</span></h1><p class="mut">Proqramda nəyisə dəyişmək, ya da yeni video istəyirsən? Sadəcə öz sözlərinlə yaz.</p></div>
+  return `<div><h1>💌 <span class="shine">İstəyim</span></h1><p class="mut">Proqramda nəyisə dəyişmək istəyirsən? Sadəcə öz sözlərinlə yaz.</p></div>
   <div class="card"><p><b>1.</b> Nə istəyirsən?</p><div class="wrap" style="margin:10px 0">${WISH.map(([i,n],k)=>`<button class="chip ${k===wishKind?'on':''}" data-wk="${k}">${i} ${n}</button>`).join('')}</div>
   <p><b>2.</b> Yaz:</p><textarea id="wtext" rows="5" style="margin-top:8px" placeholder="${WISH[wishKind][2]}">${esc(store.get('wdraft',''))}</textarea>
-  <p style="margin-top:12px"><b>3.</b> Göndər:</p><button class="btn" data-act="wsend">📨 WhatsApp ilə göndər</button></div>
+  <p style="margin-top:12px"><b>3.</b> Göndər:</p><button class="btn" data-act="wsend">💌 Göndər</button></div>
+  <button class="btn ghost" data-go="create">📸 Yeni şəkil və ya video istəyirsən? Bura bas</button>
   <p class="mut">Hazır olanda aşağıda “Yeniliklər”də görəcəksən. Heç nəyi yeniləmək lazım deyil: proqramı bağlayıb açmaq bəsdir.</p>
   <h2>✨ Yeniliklər</h2><div class="card">${NEWS.slice(0,10).map(([d,t])=>`<div class="check"><i>✓</i><div style="flex:1">${esc(t)}<br><small class="mut">${fmtDate(d)}</small></div></div>`).join('')}</div>
-  ${sent.length?`<h2>Göndərdiklərim</h2>${sent.slice(0,8).map(w=>`<div class="card"><span class="badge">${WISH[w.k][0]} ${WISH[w.k][1]}</span><small class="mut">${fmtDate(w.date)}</small><p>${esc(w.text)}</p></div>`).join('')}`:''}`;
+  ${sent.length?`<h2>Göndərdiklərim</h2>${sent.slice(0,8).map(w=>`<div class="card"><span class="badge">${WISH[w.k]?.[0]||''} ${WISH[w.k]?.[1]||''}</span><small class="mut">${fmtDate(w.date)}</small><p>${esc(w.text)}</p></div>`).join('')}`:''}`;
 };
 async function wishSend(){
   const t = $('#wtext').value.trim(); if(!t) return toast('Əvvəlcə istəyini yaz ✍️');
-  const k = wishKind, msg = `AYSUN NAILS PRO — istəyim\n${WISH[k][0]} ${WISH[k][1]}:\n${t}`;
-  const done = () => { store.set('wishes', [{k, text:t, date:today()}, ...store.get('wishes',[])].slice(0,30)); store.set('wdraft',''); render(true); burst(innerWidth/2, innerHeight/2, 80); toast('Əla! 💌'); };
-  const num = profile().helper;
-  if(num){ window.open(wa(num, msg), '_blank'); return done(); }
-  if(navigator.share){ try{ await navigator.share({text:msg}); done(); }catch{} return; }
-  await copy(msg); done();
+  const k = wishKind;
+  if(!serverUrl()) return toast('Göndərmə hələ qoşulur 💕');
+  if(!appCode()){ toast('Əvvəlcə kodu yaz'); return go('create'); }
+  try{ await api('/wish', {kind:WISH[k][1], text:t}); }catch(e){ return toast(errText(e)); }
+  store.set('wishes', [{k, text:t, date:today()}, ...store.get('wishes',[])].slice(0,30)); store.set('wdraft',''); render(true); burst(innerWidth/2, innerHeight/2, 80); toast('Göndərildi! 💌');
 }
 
 V.help = () => `<div><h1>❓ <span class="shine">Necə istifadə edim</span></h1></div>${[
   ['🚀','Postlar','Hazır video və şəkillər. Birinə toxun → “Paylaş” → Instagram. Sonra “Mətni kopyala” və Instagram-da yapışdır.'],
   ['💅','İdeyalar','Dizaynlar və necə etmək. ♥ bassan, “sevimlilər”də qalır.'],
   ['📖','Kataloq','Öz işlərinin şəklini əlavə et. “Müştəri rejimi” ilə müştəriyə göstər.'],
-  ['💌','İstəyim','Nə istəyirsən yaz və göndər. Qalanını biz edirik.'],
+  ['✨','Yarat','“Postlar”da: istəyini yaz → şəkil → bəyəndinsə video.'],
+  ['💌','İstəyim','Proqramda nəyi dəyişmək istəyirsən, yaz və “Göndər” bas.'],
   ['🧰','Daha çox','Reels ideyaları, yazılışlar, müştərilər, gəlir, taymer, qiymət siyahısı.']
 ].map(([i,t,d])=>`<div class="card"><div class="row"><i class="ico">${i}</i><div class="grow"><b>${t}</b><br><span class="mut">${d}</span></div></div></div>`).join('')}<button class="btn" data-go="home">Aydındır 👍</button>`;
 
@@ -362,7 +365,7 @@ async function clientMode(){
   const ph = await allWorks(), p = profile(), prices = store.get('dprice',{});
   let slides = ph.map(w=>`<div class="slide"><img src="${URL.createObjectURL(w.blob)}" alt=""><h2>${esc(w.title)}</h2>${w.price?`<p class="shine" style="font-size:26px;font-weight:700">${esc(w.price)} ₼</p>`:''}</div>`);
   const fav = favs().map(findDesign).filter(Boolean);
-  slides = slides.concat((fav.length||ph.length ? fav : DESIGNS).map(d=>`<div class="slide"><p class="mut">İlham üçün eskiz</p><div style="width:100%;max-width:480px">${nails(d)}</div><h1>${esc(d.n)}</h1><p class="mut">${SHAPES[d.shape]} · ${FINISHES[d.fin]}</p>${prices[d.id]?`<p class="shine" style="font-size:26px;font-weight:700">${esc(prices[d.id])} ₼</p>`:''}</div>`));
+  slides = slides.concat((fav.length||ph.length ? fav : DESIGNS.slice(0,40)).map(d=>`<div class="slide"><p class="mut">${PHOTO_IDS.has(d.id)?'İlham üçün foto (AI)':'İlham üçün eskiz'}</p><div style="width:100%;max-width:min(420px,52vh)">${pic(d)}</div><h1>${esc(d.n)}</h1><p class="mut">${SHAPES[d.shape]} · ${FINISHES[d.fin]}</p>${prices[d.id]?`<p class="shine" style="font-size:26px;font-weight:700">${esc(prices[d.id])} ₼</p>`:''}</div>`));
   const el = $('#show');
   el.innerHTML = `<header><b class="shine" style="font-size:20px">${esc(p.salon||p.name||'Kataloq')}</b><button class="x" id="shx" aria-label="Bağla">✕</button></header><div class="slides">${slides.join('')}</div><p class="mut" style="text-align:center;padding:8px 0 calc(env(safe-area-inset-bottom) + 14px)">‹ sürüşdürün ›</p>`;
   el.classList.add('on'); $('#shx').onclick = () => el.classList.remove('on');
@@ -371,14 +374,15 @@ async function clientMode(){
 // ---------- ayarlar ----------
 function settings(){
   const p = profile();
-  const s = sheet(`<h2>⚙️ Ayarlar</h2><form>${[['name','Adın'],['salon','Salonun / brendin adı'],['insta','Instagram istifadəçi adı'],['phone','Telefon'],['helper','İstəklərin göndəriləcəyi WhatsApp nömrəsi']].map(([k,l])=>`<label>${l}</label><input name="${k}" value="${esc(p[k]||'')}">`).join('')}<button class="btn">Yadda saxla</button></form><h2>Ehtiyat nüsxə</h2><p class="mut">Yazılışlar, müştərilər və ayarlar. Şəkillər bu fayla daxil deyil (onlar Foto qalereyanda da qalsın).</p><button class="btn ghost" id="bk">⬇️ Nüsxəni yadda saxla</button><label class="btn ghost" style="color:#fff;font-size:16px">⬆️ Nüsxəni bərpa et<input type="file" id="rs" accept=".json,application/json" hidden></label><h2>Telefona quraşdırmaq</h2><ol class="steps"><li>Bu səhifəni Safari-də aç</li><li>Aşağıdakı “Paylaş” düyməsini bas</li><li>“Ana ekrana əlavə et” seç</li></ol>`);
+  const s = sheet(`<h2>⚙️ Ayarlar</h2><h2>🎨 Proqramın rəngi</h2><div class="themes">${Object.entries(THEMES).map(([k,t])=>`<button type="button" class="theme ${k===themeKey?'on':''}" data-theme-key="${k}"><i style="background:linear-gradient(135deg,${t.bg} 45%,transparent 45%),${t.grad}"></i>${t.n}</button>`).join('')}</div><h2>👤 Məlumatlarım</h2><form>${[['name','Adın'],['salon','Salonun / brendin adı'],['insta','Instagram istifadəçi adı'],['phone','Telefon']].map(([k,l])=>`<label>${l}</label><input name="${k}" value="${esc(p[k]||'')}">`).join('')}<button class="btn">Yadda saxla</button></form><h2>Ehtiyat nüsxə</h2><p class="mut">Yazılışlar, müştərilər və ayarlar. Şəkillər bu fayla daxil deyil (onlar Foto qalereyanda da qalsın).</p><button class="btn ghost" id="bk">⬇️ Nüsxəni yadda saxla</button><label class="btn ghost" style="color:var(--txt);font-size:16px">⬆️ Nüsxəni bərpa et<input type="file" id="rs" accept=".json,application/json" hidden></label><h2>Telefona quraşdırmaq</h2><ol class="steps"><li>Bu səhifəni Safari-də aç</li><li>Aşağıdakı “Paylaş” düyməsini bas</li><li>“Ana ekrana əlavə et” seç</li></ol>`);
+  $$('[data-theme-key]',s).forEach(b=>b.onclick=()=>{ themeKey=b.dataset.themeKey; setTheme(themeKey); store.set('theme',themeKey); $$('[data-theme-key]',s).forEach(x=>x.classList.toggle('on',x===b)); });
   $('form',s).onsubmit = e => { e.preventDefault(); store.set('profile', Object.fromEntries(new FormData(e.target))); closeSheet(); toast('Yadda saxlanıldı ✓'); render(true); };
   $('#bk',s).onclick = () => { const o={}; Object.keys(localStorage).filter(k=>k.startsWith('ds_')).forEach(k=>o[k]=localStorage.getItem(k)); share(new Blob([JSON.stringify(o)],{type:'application/json'}),'aysun-nusxe.json'); };
   $('#rs',s).onchange = async e => { try{ const o=JSON.parse(await e.target.files[0].text()); const keys=Object.keys(o).filter(k=>k.startsWith('ds_')); if(!keys.length) throw 0; if(!confirm('Hazırkı məlumat nüsxə ilə əvəz olunsun?')) return; keys.forEach(k=>localStorage.setItem(k,o[k])); closeSheet(); render(); toast('Bərpa olundu ✓'); }catch{ toast('Fayl uyğun deyil'); } };
 }
 
 // ---------- naviqasiya ----------
-const PARENT = {content:'content',wish:'wish',home:'home',ideas:'ideas',lab:'ideas',catalog:'catalog',prices:'catalog',reels:'tools',iphone:'tools',tools:'tools',appts:'tools',clients:'tools',money:'tools',calc:'tools',timer:'tools',msgs:'tools',tips:'tools',help:'tools'};
+const PARENT = {create:'content',content:'content',wish:'wish',home:'home',ideas:'ideas',lab:'ideas',catalog:'catalog',prices:'catalog',reels:'tools',iphone:'tools',tools:'tools',appts:'tools',clients:'tools',money:'tools',calc:'tools',timer:'tools',msgs:'tools',tips:'tools',help:'tools'};
 function render(keep){
   const app = $('#app'), y = scrollY;
   app.innerHTML = `<div class="view" ${keep?'style="animation:none"':''}>${V[tab]()}</div>`;
@@ -386,6 +390,7 @@ function render(keep){
   $$('nav button').forEach(b=>b.classList.toggle('on', b.dataset.go===PARENT[tab]));
   scrollTo(0, keep ? y : 0);
   if(tab==='catalog') paintPhotos();
+  if(tab==='create') refresh();
   clearInterval(tint);
   if(tab==='timer' && tm.start) tint = setInterval(()=>{ const c=$('#clock'); if(c) c.textContent = mmss(Math.floor((Date.now()-tm.start)/1000)); }, 500);
 }
@@ -396,12 +401,14 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 const randomLook = () => ({shape:pick(Object.keys(SHAPES)), fin:pick(Object.keys(FINISHES)), c:pick(COLORS)[1], c2:pick(COLORS)[1], dec:pick(['none','none',...Object.keys(DECORS)])});
 const ACT = {
   magic(){ const d = pick(DESIGNS); openDesign(d.id); $('#sheet .panel .hero').classList.add('roll'); burst(innerWidth/2, innerHeight/2, 60); },
+  realab(){ const nm = h => (COLORS.find(c=>c[1]===h)||[''])[0];
+    store.set('cdraft', `Forma: ${SHAPES[lab.shape]}. Effekt: ${FINISHES[lab.fin]}. Rəng: ${nm(lab.c)}.${['french','ombre','aura'].includes(lab.fin)?' İkinci rəng: '+nm(lab.c2)+'.':''} Dekor: ${DECORS[lab.dec]}.`); go('create'); },
   magiclab(){ lab = randomLook(); render(true); $('#labview').classList.add('roll'); },
   savelab(){ const m=myDesigns(), colorName=(COLORS.find(c=>c[1]===lab.c)||['Dizayn'])[0]; m.unshift({...lab, id:'my'+Date.now(), n:`${colorName} · ${FINISHES[lab.fin]}`, tag:[]}); store.set('mine',m); toast('“İdeyalar”da yadda saxlandı 💾'); burst(innerWidth/2, innerHeight/3, 70); },
   settings, show: clientMode,
   hook(){ const s = sheet(`<h2>🪝 Videonun ilk cümləsi</h2><div class="card hero big roll" style="font-size:24px;letter-spacing:0" id="hk">${pick(HOOKS)}</div><button class="btn" id="hn">🎲 Başqası</button><button class="btn ghost" id="hc">📋 Kopyala</button><h2>Heşteqlər</h2>${HASHTAGS.map((h,i)=>`<div class="card tap mut" data-tags="${i}">${h}</div>`).join('')}`); $('#hn',s).onclick = () => { const e=$('#hk',s); e.textContent=pick(HOOKS.filter(h=>h!==e.textContent)); e.classList.remove('roll'); void e.offsetWidth; e.classList.add('roll'); }; $('#hc',s).onclick = () => copy($('#hk',s).textContent); },
   wsend: wishSend,
-  costs, wishpost(){ wishKind = 0; go('wish'); },
+  costs,
   newap(){ apForm(); }, newcl(){ clForm(); },
   tnext(){ if(!tm.start){ tm={stage:0,start:Date.now(),log:[]}; } else { tm.log.push(Math.round((Date.now()-tm.start)/1000)); if(tm.stage===STAGES.length-1){ const h=store.get('times',[]); h.push({date:today(),log:tm.log}); store.set('times',h.slice(-20)); tm={stage:0,start:null,log:[]}; burst(innerWidth/2, innerHeight/3, 90); toast('Bitdi! Afərin 🎉'); } else { tm.stage++; tm.start=Date.now(); } } render(true); },
   tstop(){ tm={stage:0,start:null,log:[]}; render(true); },
@@ -452,5 +459,3 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) check
 checkUpdate(); setInterval(checkUpdate, 5*60e3);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-tab = V[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
-render();
