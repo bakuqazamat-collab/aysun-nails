@@ -144,6 +144,7 @@ V.home = () => {
   <button class="btn" data-go="trends" style="margin:0 0 4px">🔥 Trend videolar</button><button class="btn ghost" data-go="samples" style="margin:6px 0 12px">💗 Müştəri üçün nümunələr</button>
   <div class="tiles"><div class="card tile tap" data-go="lab"><i>🎨</i><b>Konstruktor</b><small>öz dizaynını yarat</small></div><div class="card tile tap" data-act="magic"><i>🎲</i><b>Sürpriz ideya</b><small>nə edim? sualına cavab</small></div><div class="card tile tap" data-go="appts"><i>🗓️</i><b>Yazılışlar</b><small>${ap.length?'bu gün: '+ap.length:'bu gün boşdur'}</small></div><div class="card tile tap" data-go="timer"><i>⏱️</i><b>Taymer</b><small>daha sürətli işlə</small></div></div>
   ${ap.length?`<h2>Bu günün müştəriləri</h2>${ap.map(a=>`<div class="card tap" data-go="appts"><b>${esc(a.time)}</b> · ${esc(a.name)} <span class="mut">${esc(a.service)}</span></div>`).join('')}`:''}
+  ${typeof plusHome==='function'?plusHome():''}
   <h2>İşə hazırlıq</h2><div class="card">${CHECKLIST.map((c,i)=>`<div class="check tap ${done.includes(i)?'on':''}" data-check="${i}"><i>${done.includes(i)?'✓':''}</i><span>${c}</span></div>`).join('')}<div class="bar"><b style="width:${done.length/CHECKLIST.length*100}%"></b></div></div>
   <button class="btn ghost" data-act="settings">⚙️ Ayarlar: rəng və adım</button>`;
 };
@@ -191,7 +192,7 @@ function openReel(id){
 
 V.iphone = () => `<div><h1>📱 <span class="shine">iPhone 16 Pro Max</span></h1><p class="mut">Dırnaq çəkilişi üçün.</p></div>${IPHONE.map(([i,t,d])=>`<div class="card"><div class="row"><i class="ico">${i}</i><div class="grow"><b>${t}</b><br><span class="mut">${d}</span></div></div></div>`).join('')}<h2>Əl pozaları</h2><div class="grid">${POSES.map(([i,t,d])=>`<div class="card" style="padding:14px"><i class="ico">${i}</i><br><b>${t}</b><br><span class="mut">${d}</span></div>`).join('')}</div>`;
 
-V.tools = () => `<div><h1><span class="shine">Alətlər</span></h1></div><div class="tiles">${[['reels','🎬','Reels','nə çəkim?'],['help','❓','Necə istifadə edim','qısa izah'],['appts','🗓️','Yazılışlar','müştəri və vaxt'],['clients','👩','Müştərilər','forma, rəng, allergiya'],['money','💰','Gəlir','bu ay nə qazandım'],['calc','🧮','Qiymət hesabla','ziyana işləmə'],['timer','⏱️','Taymer','mərhələ vaxtı'],['prices','🏷️','Qiymət siyahısı','story üçün şəkil'],['msgs','💬','Hazır mesajlar','bir toxunuşla'],['tips','💡','Məsləhətlər','sürət və təhlükəsizlik']].map(([g,i,t,s])=>`<div class="card tile tap" data-go="${g}"><i>${i}</i><b>${t}</b><small>${s}</small></div>`).join('')}</div><button class="btn ghost" data-act="settings">⚙️ Ayarlar və ehtiyat nüsxə</button>`;
+V.tools = () => `<div><h1><span class="shine">Alətlər</span></h1></div>${plusTiles()}<div class="tiles">${[['reels','🎬','Reels','nə çəkim?'],['help','❓','Necə istifadə edim','qısa izah'],['appts','🗓️','Yazılışlar','müştəri və vaxt'],['clients','👩','Müştərilər','forma, rəng, allergiya'],['money','💰','Gəlir','bu ay nə qazandım'],['calc','🧮','Qiymət hesabla','ziyana işləmə'],['timer','⏱️','Taymer','mərhələ vaxtı'],['prices','🏷️','Qiymət siyahısı','story üçün şəkil'],['msgs','💬','Hazır mesajlar','bir toxunuşla'],['tips','💡','Məsləhətlər','sürət və təhlükəsizlik']].map(([g,i,t,s])=>`<div class="card tile tap" data-go="${g}"><i>${i}</i><b>${t}</b><small>${s}</small></div>`).join('')}</div><button class="btn ghost" data-act="settings">⚙️ Ayarlar və ehtiyat nüsxə</button>`;
 
 V.tips = () => `<div><h1>💡 <span class="shine">Məsləhətlər</span></h1></div>${TIPS.map(([i,k,t])=>`<div class="card"><div class="row"><i class="ico">${i}</i><div class="grow"><span class="mut">${k}</span><br>${t}</div></div></div>`).join('')}`;
 
@@ -211,12 +212,13 @@ function apForm(id){
   if($('#apdel',s)) $('#apdel',s).onclick = () => { if(!confirm('Silinsin?')) return; store.set('appts', list.filter(x=>x.id!==id)); closeSheet(); render(true); };
 }
 
-V.clients = () => `<div><h1>👩 <span class="shine">Müştərilər</span></h1><p class="mut">Sevdiyi forma, rəng, allergiya.</p></div><button class="btn" data-act="newcl">➕ Yeni müştəri</button><div style="margin-top:14px">${store.get('clients',[]).sort((a,b)=>a.name.localeCompare(b.name,'az')).map(c=>`<div class="card tap" data-client="${c.id}"><b>${esc(c.name)}</b> ${c.allergy?'<span class="badge">⚠️ allergiya</span>':''}<br><span class="mut">${esc([c.like,c.note].filter(Boolean).join(' · '))}</span></div>`).join('')||'<p class="mut">Siyahı boşdur.</p>'}</div>`;
+V.clients = () => `<div><h1>👩 <span class="shine">Müştərilər</span></h1><p class="mut">Sevdiyi forma, rəng, allergiya.</p></div><button class="btn" data-act="newcl">➕ Yeni müştəri</button><div style="margin-top:14px">${typeof dueBlock==='function'?dueBlock():''}${store.get('clients',[]).sort((a,b)=>a.name.localeCompare(b.name,'az')).map(c=>`<div class="card tap" data-client="${c.id}"><b>${esc(c.name)}</b> ${c.allergy?'<span class="badge">⚠️ allergiya</span>':''}<br><span class="mut">${esc([c.like,c.note].filter(Boolean).join(' · '))}</span></div>`).join('')||'<p class="mut">Siyahı boşdur.</p>'}</div>`;
 function clForm(id){
   const list = store.get('clients', []), c = list.find(x=>x.id===id) || {id:Date.now(), name:'', phone:'', like:'', allergy:'', note:''};
-  const s = sheet(`<h2>Müştəri kartı</h2><form>${[['name','Ad'],['phone','Telefon'],['like','Sevdiyi forma / rəng'],['allergy','Allergiya / həssaslıq'],['note','Qeyd']].map(([k,l])=>`<label>${l}</label><input name="${k}" value="${esc(c[k])}" ${k==='name'?'required':''} ${k==='phone'?'type="tel"':''}>`).join('')}<button class="btn">Yadda saxla</button>${id&&c.phone?`<a class="btn ghost" target="_blank" rel="noopener" href="${wa(c.phone, fill(MESSAGES[3][1],c))}">💬 Dəvət yaz</a>`:''}${id?'<button type="button" class="btn ghost" id="cldel">🗑 Sil</button>':''}</form>`);
+  const s = sheet(`<h2>Müştəri kartı</h2><form>${[['name','Ad'],['phone','Telefon'],['like','Sevdiyi forma / rəng'],['allergy','Allergiya / həssaslıq'],['note','Qeyd']].map(([k,l])=>`<label>${l}</label><input name="${k}" value="${esc(c[k])}" ${k==='name'?'required':''} ${k==='phone'?'type="tel"':''}>`).join('')}<button class="btn">Yadda saxla</button>${id?'<button type="button" class="btn ghost" id="clpass">📒 Pasport: işlərin tarixçəsi</button>':''}${id&&c.phone?`<a class="btn ghost" target="_blank" rel="noopener" href="${wa(c.phone, fill(MESSAGES[3][1],c))}">💬 Dəvət yaz</a>`:''}${id?'<button type="button" class="btn ghost" id="cldel">🗑 Sil</button>':''}</form>`);
   $('form',s).onsubmit = e => { e.preventDefault(); store.set('clients', [...list.filter(x=>x.id!==c.id), {...c, ...Object.fromEntries(new FormData(e.target))}]); closeSheet(); toast('Yadda saxlanıldı ✓'); render(true); };
-  if($('#cldel',s)) $('#cldel',s).onclick = () => { if(!confirm('Silinsin?')) return; store.set('clients', list.filter(x=>x.id!==id)); closeSheet(); render(true); };
+  if($('#clpass',s)) $('#clpass',s).onclick = () => passport(c.id);
+  if($('#cldel',s)) $('#cldel',s).onclick = () => { if(!confirm('Silinsin?')) return; dropVisits(id); store.set('clients', list.filter(x=>x.id!==id)); closeSheet(); render(true); };
 }
 
 V.money = () => {
@@ -321,6 +323,11 @@ V.help = () => `<div><h1>❓ <span class="shine">Necə istifadə edim</span></h1
   ['💅','İdeyalar','Dizaynlar və necə etmək. ♥ bassan, “sevimlilər”də qalır.'],
   ['📖','Kataloq','Öz işlərinin şəklini əlavə et. “Müştəri rejimi” ilə müştəriyə göstər.'],
   ['🤳','Əlimdə sına','Dizayna toxun → “Əlimdə sına” → müştərinin əlini çək. Dırnaqlar onun əlində görünəcək.'],
+  ['📌','Skrinşotu sına','Müştərinin Pinterest şəklini seç, sonra onun əlini çək.'],
+  ['🎞️','Əvvəl → Sonra','2 real şəkil seç: 7 saniyəlik loqolu video hazır olur. Pulsuz.'],
+  ['🕒','Boş saatlar','Günü seç, story şəkli hazır olur.'],
+  ['📒','Pasport','Müştərilər → ada toxun → Pasport. 3 həftə sonra tətbiq xatırladır.'],
+  ['🔗','Müştəri səhifəsi','QR kodu göstər: müştəri dizayn seçib WhatsApp-da yazılır.'],
   ['✨','Yarat','“Postlar”da: istəyini yaz → şəkil → bəyəndinsə video.'],
   ['💌','İstəyim','Proqramda nəyi dəyişmək istəyirsən, yaz və “Göndər” bas.'],
   ['🧰','Daha çox','Reels ideyaları, yazılışlar, müştərilər, gəlir, taymer, qiymət siyahısı.']

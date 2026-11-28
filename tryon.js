@@ -7,6 +7,13 @@ async function fitJpeg(blob, max=1600){
   c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   return new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));
 }
+// nəticə əlin şəklinin formatında olsun
+const SIZES = ['9:16','2:3','3:4','4:5','1:1','5:4','4:3','3:2','16:9'];
+async function sizeOf(blob){
+  const img = await createImageBitmap(blob), r = img.width/img.height;
+  const val = s => { const [a,b]=s.split(':'); return a/b; };
+  return SIZES.reduce((best,s) => Math.abs(Math.log(val(s)/r)) < Math.abs(Math.log(val(best)/r)) ? s : best);
+}
 // ref: {design:id} (kataloqdakı hazır foto) və ya {refBlob} (öz işinin şəkli)
 function openTryOn(ref, title, preview){
   if(!serverUrl()) return toast('Bu bölmə hələ qoşulur 💕');
@@ -22,7 +29,7 @@ function openTryOn(ref, title, preview){
   $$('[data-hand]', s).forEach(inp => inp.onchange = async () => {
     const f = inp.files[0]; inp.value=''; if(!f) return;
     try{ hand = await fitJpeg(f); }catch{ return toast('Bu şəkil açılmadı'); }
-    out.innerHTML = `<img src="${URL.createObjectURL(hand)}" alt="Əlin şəkli" style="width:100%;border-radius:22px;margin-top:14px"><button class="btn" id="trygo">✨ Dırnaqları göstər (~$0.02)</button>`;
+    out.innerHTML = `<img src="${URL.createObjectURL(hand)}" alt="Əlin şəkli" style="width:100%;border-radius:22px;margin-top:14px"><button class="btn" id="trygo">✨ Dırnaqları göstər (~$0.04)</button>`;
     $('#trygo', s).onclick = run;
     out.scrollIntoView({behavior:'smooth'});
   });
@@ -31,8 +38,8 @@ function openTryOn(ref, title, preview){
     busy = true;
     const btn = $('#trygo', s); btn.disabled = true; btn.textContent = '⏳ Hazırlanır… 30–60 saniyə, pəncərəni bağlama';
     try{
-      const body = {hand: await toDataUrl(hand)};
-      if(ref.design) body.design = ref.design; else body.ref = await toDataUrl(await fitJpeg(ref.refBlob, 1200));
+      const body = {hand: await toDataUrl(hand), size: await sizeOf(hand)};
+      if(ref.design) body.design = ref.design; else body.ref = await toDataUrl(await fitJpeg(ref.refBlob, 1400));
       let job = await api('/tryon', body);
       for(let i=0; i<60 && job.state==='wait'; i++){ await new Promise(r=>setTimeout(r,4000)); job = await api('/job/'+job.id).catch(()=>job); }
       if(job.state!=='done') throw new Error(job.state==='fail' ? 'kie' : 'net');
@@ -46,7 +53,7 @@ function openTryOn(ref, title, preview){
       cmp.oncontextmenu = e => e.preventDefault(); cmp.style.cssText += ';-webkit-user-select:none;user-select:none;-webkit-touch-callout:none';
       $('#trysh', s).onclick = () => share(res, 'aysun-sinaq.jpg');
       burst(innerWidth/2, innerHeight/2, 70); out.scrollIntoView({behavior:'smooth'});
-    }catch(e){ btn.disabled = false; btn.textContent = '✨ Yenidən cəhd et (~$0.02)'; toast(errText(e)); }
+    }catch(e){ btn.disabled = false; btn.textContent = '✨ Yenidən cəhd et (~$0.04)'; toast(errText(e)); }
     finally{ busy = false; }
   }
 }

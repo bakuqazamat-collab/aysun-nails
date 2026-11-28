@@ -1,5 +1,9 @@
 // Aysunun istəkləri yerinə yetiriləndə bura sətir əlavə olunur (ən yenisi yuxarıda).
 const NEWS = [
+ ['2026-11-29', '🤳 Sınaq daha real oldu (1 sınaq ~$0.04). Bəzi frenç fotoları düzəldildi.'],
+ ['2026-11-29', '📌 Müştərinin Pinterest skrinşotunu onun öz əlində göstər.'],
+ ['2026-11-29', '🎞️ “Əvvəl → Sonra” videosu və 🕒 “Boş saatlar” storisi.'],
+ ['2026-11-29', '📒 Müştəri pasportu və xatırlatma, 🔗 müştəri üçün səhifə + QR.'],
  ['2026-11-28', '🤳 “Əlimdə sına”: dizaynı müştərinin öz əlində göstər.'],
  ['2026-11-28', '“Yarat” və “Trend videolar” artıq işləyir ✨'],
  ['2026-11-28', '🔥 “Trend videolar”: xaricdə tutan 6 video ideyası.'],

@@ -20,6 +20,7 @@ const STYLES = [
   ['Mat', 'winematte', 'matte square nails elegant']
 ];
 V.samples = () => `<div><h1>💗 <span class="shine">Nümunələr</span></h1><p class="mut">Müştəri stil seçsin → Pinterest-də yüzlərlə oxşar model açılır.</p></div>
+  <button class="btn" data-act="pintry" style="margin:0 0 12px">📸 Müştərinin skrinşotunu əlində sına</button>
   <input id="pinq" placeholder="Başqa bir şey axtar: məs. toy dırnaqları" enterkeyhint="search">
   <a class="btn" id="pingo" target="_blank" rel="noopener" href="${pinUrl('bakı dırnaq dizaynı kvadrat')}">📌 Pinterest-də axtar</a>
   <div class="grid" style="margin-top:14px">${STYLES.filter(s=>PHOTO_IDS.has(s[1])).map(([n,id,q])=>`<a class="card tap" style="text-decoration:none;color:var(--txt)" target="_blank" rel="noopener" href="${pinUrl(q)}"><img class="dimg" src="ideyalar/${id}.jpg" alt="${esc(n)}" loading="lazy"><b style="display:block;margin-top:6px">${esc(n)}</b><small class="mut">📌 oxşarlarına bax</small></a>`).join('')}</div>
