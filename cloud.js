@@ -50,7 +50,7 @@ async function brandVideo(blob){
     rec.ondataavailable = e => e.data.size && chunks.push(e.data);
     const stopped = new Promise(ok=>{ rec.onstop=ok; });
     await v.play(); rec.start();
-    await new Promise(ok=>{ const t=setInterval(()=>{ paint(); if(v.ended){ clearInterval(t); ok(); } }, 1000/30); setTimeout(()=>{ clearInterval(t); ok(); }, 15000); });
+    await new Promise(ok=>{ const t=setInterval(()=>{ paint(); if(v.ended){ clearInterval(t); ok(); } }, 1000/30); setTimeout(()=>{ clearInterval(t); ok(); }, 25000); });
     rec.stop(); await stopped;
     const out = new Blob(chunks, {type:'video/mp4'});
     if(out.size < 50000) throw new Error('video');
@@ -116,13 +116,14 @@ async function openAi(id, type){
       try{ file = type==='video' ? await brandVideo(raw) : await brandPhoto(raw); await aiStore('readwrite', st=>st.put({id, blob:file})); }
       catch(e){ if(type!=='video') throw e; box.innerHTML = '<p class="mut">Videoya nişan əlavə etmək alınmadı. Pəncərəni bağlayıb yenidən aç. (Pul təkrar tutulmur.)</p>'; return; }
     }
-    const url = URL.createObjectURL(file), caption = `${job?.text||''} 💅 (AI ilham şəkli)\n\n${ofDay(HASHTAGS)}`;
+    const url = URL.createObjectURL(file), caption = `${TRENDS.find(t=>t.id===job?.trend)?.cap || job?.text || ''} 💅 (AI ilham şəkli)\n\n${ofDay(HASHTAGS)}`;
     box.innerHTML = `${type==='video'?`<video src="${url}" controls autoplay muted loop playsinline style="width:100%;border-radius:22px"></video>`:`<img src="${url}" alt="" style="width:100%;border-radius:22px">`}
       <button class="btn" id="aish">📤 Paylaş / yadda saxla</button>${type==='photo'?`<button class="btn" id="aivid">🎬 Bundan video yarat</button>`:''}<button class="btn ghost" id="aicap">📋 Mətni kopyala</button>`;
     $('#aish',s).onclick = () => share(file, `aysun-${id.slice(0,6)}.${type==='video'?'mp4':'jpg'}`);
     $('#aicap',s).onclick = () => copy(caption);
     if($('#aivid',s)) $('#aivid',s).onclick = async e => {
-      if(!confirm(`Video yaradılsın? Təxminən $${status.price.video}`)) return;
+      const tr = TRENDS.find(t=>t.id===job?.trend);
+      if(!confirm(`Video yaradılsın? Təxminən $${tr ? trendPrice(tr.sec) : status.price.video}`)) return;
       e.target.disabled = true;
       try{ await api('/video', {id}); closeSheet(); toast('Video hazırlanır 🎬'); refresh(); }
       catch(err){ e.target.disabled=false; toast(errText(err)); }

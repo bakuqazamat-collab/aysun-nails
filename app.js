@@ -141,7 +141,7 @@ V.home = () => {
   <div class="card hero tap" data-design="${d.id}"><span class="badge">✨ Günün dizaynı</span><div style="margin:8px 0">${pic(d)}</div><b>${esc(d.n)}</b>${d.from?` <span class="mut">· ${esc(d.from)}</span>`:''}</div>
   <div class="card tap" data-reel="${r.id}"><div class="row"><i class="ico">🎬</i><div class="grow"><span class="mut">Bu gün bunu çək</span><br><b>${esc(r.n)}</b></div><span>›</span></div></div>
   <div class="card"><div class="row"><i class="ico">${t[0]}</i><div class="grow"><span class="mut">Günün məsləhəti · ${t[1]}</span><br>${esc(t[2])}</div></div></div>
-  <button class="btn" data-go="samples" style="margin:0 0 12px">💗 Müştəri üçün nümunələr</button>
+  <button class="btn" data-go="trends" style="margin:0 0 4px">🔥 Trend videolar</button><button class="btn ghost" data-go="samples" style="margin:6px 0 12px">💗 Müştəri üçün nümunələr</button>
   <div class="tiles"><div class="card tile tap" data-go="lab"><i>🎨</i><b>Konstruktor</b><small>öz dizaynını yarat</small></div><div class="card tile tap" data-act="magic"><i>🎲</i><b>Sürpriz ideya</b><small>nə edim? sualına cavab</small></div><div class="card tile tap" data-go="appts"><i>🗓️</i><b>Yazılışlar</b><small>${ap.length?'bu gün: '+ap.length:'bu gün boşdur'}</small></div><div class="card tile tap" data-go="timer"><i>⏱️</i><b>Taymer</b><small>daha sürətli işlə</small></div></div>
   ${ap.length?`<h2>Bu günün müştəriləri</h2>${ap.map(a=>`<div class="card tap" data-go="appts"><b>${esc(a.time)}</b> · ${esc(a.name)} <span class="mut">${esc(a.service)}</span></div>`).join('')}`:''}
   <h2>İşə hazırlıq</h2><div class="card">${CHECKLIST.map((c,i)=>`<div class="check tap ${done.includes(i)?'on':''}" data-check="${i}"><i>${done.includes(i)?'✓':''}</i><span>${c}</span></div>`).join('')}<div class="bar"><b style="width:${done.length/CHECKLIST.length*100}%"></b></div></div>
@@ -266,7 +266,7 @@ V.msgs = () => `<div><h1>💬 <span class="shine">Hazır mesajlar</span></h1><p 
 // ---------- hazır kontent və sifariş ----------
 const costSum = () => COSTS.reduce((a,c)=>a+c.usd,0).toFixed(2);
 V.content = () => `<div><h1>🚀 <span class="shine">Hazır postlar</span></h1><p class="mut">Üzərində “Aysun Nails PRO” yazılıb. Paylaş və mətni kopyala.</p></div>
-  <button class="btn" data-go="create">✨ Öz şəkil və videonu yarat</button>
+  <button class="btn" data-go="trends">🔥 Trend videolar</button><button class="btn ghost" data-go="create">✨ Öz şəkil və videonu yarat</button>
   <div class="photos" style="margin-top:14px">${POSTS.map(p=>`<div class="ph tap" data-post="${p.id}" style="aspect-ratio:9/16"><img src="${p.img}" alt="${esc(p.title)}" loading="lazy"><div>${p.video?'▶️ ':''}${esc(p.title)}</div></div>`).join('')}</div>
   <h2>Yeni səhifə necə böyüyür</h2><div class="card"><ol class="steps">${['Instagram-da Reels, TikTok-da video paylaş: səni hələ tanımayanlara ən çox video göstərilir.','Hər gün 1 video, 2–3 həftə fasiləsiz. Sonra hansına çox baxıldığını yoxla və ona oxşarını sifariş et.','İlk saniyədə sual və ya seçim olsun: “1, 2, 3?”','Paylaşanda Instagram-ın öz kitabxanasından trend səs əlavə et.','Hər şərhə cavab ver.','Bakı heşteqləri və məkan əlavə et: müştəri yaxından gəlməlidir.'].map(x=>`<li>${x}</li>`).join('')}</ol></div>
   <div class="card"><b>⚠️ Vacib</b><p class="mut">Bu şəkillər süni intellektlə (AI) yaradılır. Onları “mənim işim” kimi göstərmə: müştəri eyni nəticəni gözləyib məyus ola bilər. “İlham / AI” yazısını saxla və paylaşanda AI etiketini yandır. Öz işlərin olduqca onları da tez-tez paylaş.</p></div>

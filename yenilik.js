@@ -1,5 +1,6 @@
 // Aysunun istəkləri yerinə yetiriləndə bura sətir əlavə olunur (ən yenisi yuxarıda).
 const NEWS = [
+ ['2026-11-28', '🔥 “Trend videolar”: xaricdə tutan 6 video ideyası.'],
  ['2026-11-28', '💗 “Müştəri üçün nümunələr”: bir toxunuşla Pinterest-də oxşar modellər.'],
  ['2026-11-28', '🔥 “Bakıda populyar” nümunələri əlavə olundu.'],
  ['2026-11-28', 'Yeni üzük və yeni əl duruşu.'],

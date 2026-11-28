@@ -1,6 +1,6 @@
 // Əvvəl internetdən (həmişə ən yeni versiya), internet yoxdursa yaddaşdan.
 const CACHE = 'aysun';
-const FILES = ['./','index.html','styles.css','data.js','kontent.js','yenilik.js','config.js','themes.js','ideas.js','order.js','baku.js','samples.js','brend/base.jpg','cloud.js','app.js','manifest.webmanifest','icon-180.png','icon-512.png'];
+const FILES = ['./','index.html','styles.css','data.js','kontent.js','yenilik.js','config.js','themes.js','ideas.js','order.js','baku.js','samples.js','trends.js','brend/base.jpg','cloud.js','app.js','manifest.webmanifest','icon-180.png','icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
