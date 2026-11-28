@@ -4,7 +4,7 @@ const appCode = () => store.get('code', '');
 const ERR = {
   code:'Kod səhvdir', locked:'Çox səhv cəhd oldu. 1 saat sonra yoxla.', daylimit:'Bu günün limiti bitdi. Sabah davam edərik 🌙',
   monthlimit:'Bu ayın limiti bitdi', balance:'Generasiya balansı bitib. Həyat yoldaşına de.', kie:'Generasiya xidməti cavab vermədi. Bir az sonra yoxla.',
-  translate:'Yazını başa düşmədim, başqa cür yaz', empty:'Əvvəlcə istəyini yaz ✍️', expired:'Faylın vaxtı keçib', net:'İnternet yoxdur və ya server cavab vermir'
+  translate:'Yazını başa düşmədim, başqa cür yaz', upload:'Şəkil göndərilmədi, başqa şəkil yoxla', empty:'Əvvəlcə istəyini yaz ✍️', expired:'Faylın vaxtı keçib', net:'İnternet yoxdur və ya server cavab vermir'
 };
 async function api(path, body, raw){
   let r;
@@ -82,6 +82,7 @@ async function paintJobs(){
   const html = [];
   for(const j of status.jobs){
     if(j.state==='fail'){ continue; }
+    if(j.mode==='tryon') continue;   // sınaqlar müştərinin əlidir, paylaşım siyahısına düşmür
     const icon = j.type==='video'?'🎬':'📸';
     if(j.state==='wait'){ html.push(`<div class="card hero"><div class="row"><i class="ico">⏳</i><div class="grow"><b>${icon} Hazırlanır…</b><br><span class="mut">${j.type==='video'?'2–5 dəqiqə':'təxminən 30 saniyə'} · ${esc(j.text)}</span></div></div></div>`); continue; }
     html.push(`<div class="card tap" data-aijob="${j.id}" data-aitype="${j.type}"><div class="row"><i class="ico">${icon}</i><div class="grow"><b>${j.type==='video'?'Video hazırdır':'Şəkil hazırdır'}</b><br><span class="mut">${esc(j.text)}</span></div><span>›</span></div></div>`);

@@ -111,7 +111,7 @@ const dCard = d => `<div class="card tap dcard" data-design="${d.id}">${pic(d)}<
 function openDesign(id){
   const d = findDesign(id); if(!d) return;
   const price = store.get('dprice', {})[id] || '';
-  const p = sheet(`<h1 class="shine">${esc(d.n)}</h1><p>${d.from?`<span class="badge">🌍 ${esc(d.from)}</span>`:''}<span class="badge">${SHAPES[d.shape]}</span><span class="badge">${FINISHES[d.fin]}</span></p><div class="card hero" style="margin-top:12px;padding:8px">${pic(d)}</div>${PHOTO_IDS.has(d.id)?'<p class="mut" style="margin:-4px 0 10px">İlham üçün foto (AI)</p>':''}<a class="btn" target="_blank" rel="noopener" href="https://www.pinterest.com/search/pins/?q=${encodeURIComponent(d.q || FINISHES[d.fin]+' nails '+d.shape)}" style="margin:0 0 12px">📌 Pinterest-də oxşarları</a><p>${esc(d.d||'Sizin yaratdığınız dizayn.')}</p>
+  const p = sheet(`<h1 class="shine">${esc(d.n)}</h1><p>${d.from?`<span class="badge">🌍 ${esc(d.from)}</span>`:''}<span class="badge">${SHAPES[d.shape]}</span><span class="badge">${FINISHES[d.fin]}</span></p><div class="card hero" style="margin-top:12px;padding:8px">${pic(d)}</div>${PHOTO_IDS.has(d.id)?`<p class="mut" style="margin:-4px 0 6px">İlham üçün foto (AI)</p><button class="btn" data-try="${d.id}" style="margin:0 0 10px">🤳 Əlimdə sına</button>`:''}<a class="btn" target="_blank" rel="noopener" href="https://www.pinterest.com/search/pins/?q=${encodeURIComponent(d.q || FINISHES[d.fin]+' nails '+d.shape)}" style="margin:0 0 12px">📌 Pinterest-də oxşarları</a><p>${esc(d.d||'Sizin yaratdığınız dizayn.')}</p>
   ${d.how?`<h2>Qısa addımlar</h2><ol class="steps">${d.how.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><p class="mut">Təxmini vaxt: ${d.min} dəq. Material təlimatındakı qurutma vaxtına əməl edin.</p>`:''}
   <label>Bu dizayn üçün sizin qiymət (₼)</label><input type="number" inputmode="decimal" id="dp" value="${esc(price)}" placeholder="məs. 25">
   <h2>Xaricdən canlı referanslar</h2><p class="mut">Açılır: bu stildə ən yeni şəkil və videolar.</p>${links(d.q || FINISHES[d.fin]+' nails '+d.shape)}
@@ -320,6 +320,7 @@ V.help = () => `<div><h1>❓ <span class="shine">Necə istifadə edim</span></h1
   ['🚀','Postlar','Hazır video və şəkillər. Birinə toxun → “Paylaş” → Instagram. Sonra “Mətni kopyala” və Instagram-da yapışdır.'],
   ['💅','İdeyalar','Dizaynlar və necə etmək. ♥ bassan, “sevimlilər”də qalır.'],
   ['📖','Kataloq','Öz işlərinin şəklini əlavə et. “Müştəri rejimi” ilə müştəriyə göstər.'],
+  ['🤳','Əlimdə sına','Dizayna toxun → “Əlimdə sına” → müştərinin əlini çək. Dırnaqlar onun əlində görünəcək.'],
   ['✨','Yarat','“Postlar”da: istəyini yaz → şəkil → bəyəndinsə video.'],
   ['💌','İstəyim','Proqramda nəyi dəyişmək istəyirsən, yaz və “Göndər” bas.'],
   ['🧰','Daha çox','Reels ideyaları, yazılışlar, müştərilər, gəlir, taymer, qiymət siyahısı.']
@@ -357,17 +358,18 @@ async function watermark(blob){
 async function openWork(id){
   const w = (await allWorks()).find(x=>x.id===id); if(!w) return;
   const ready = await watermark(w.blob);
-  const s = sheet(`<h2>İşim</h2><img src="${URL.createObjectURL(w.blob)}" style="width:100%;border-radius:20px" alt=""><label>Ad</label><input id="wt" value="${esc(w.title)}" placeholder="məs. İncili frenç"><label>Qiymət (₼)</label><input id="wp" type="number" inputmode="decimal" value="${esc(w.price)}"><button class="btn" id="wsh">📤 Adımla paylaş</button><button class="btn ghost" id="wdel">🗑 Sil</button>`);
+  const s = sheet(`<h2>İşim</h2><img src="${URL.createObjectURL(w.blob)}" style="width:100%;border-radius:20px" alt=""><label>Ad</label><input id="wt" value="${esc(w.title)}" placeholder="məs. İncili frenç"><label>Qiymət (₼)</label><input id="wp" type="number" inputmode="decimal" value="${esc(w.price)}"><button class="btn" id="wtry">🤳 Əlimdə sına</button><button class="btn ghost" id="wsh">📤 Adımla paylaş</button><button class="btn ghost" id="wdel">🗑 Sil</button>`);
   const save = async () => { w.title=$('#wt',s).value; w.price=$('#wp',s).value; await works('readwrite', st=>st.put(w)); paintPhotos(); };
   $('#wt',s).onchange = save; $('#wp',s).onchange = save;
   $('#wsh',s).onclick = () => share(ready,'islerim.jpg');
+  $('#wtry',s).onclick = () => openTryOn({refBlob:w.blob}, w.title||'Mənim işim', URL.createObjectURL(w.blob));
   $('#wdel',s).onclick = async () => { if(!confirm('Bu şəkil silinsin?')) return; await works('readwrite', st=>st.delete(id)); closeSheet(); paintPhotos(); };
 }
 async function clientMode(){
   const ph = await allWorks(), p = profile(), prices = store.get('dprice',{});
   let slides = ph.map(w=>`<div class="slide"><img src="${URL.createObjectURL(w.blob)}" alt=""><h2>${esc(w.title)}</h2>${w.price?`<p class="shine" style="font-size:26px;font-weight:700">${esc(w.price)} ₼</p>`:''}</div>`);
   const fav = favs().map(findDesign).filter(Boolean);
-  slides = slides.concat((fav.length||ph.length ? fav : DESIGNS.filter(d=>d.tag.includes('bakı'))).map(d=>`<div class="slide"><p class="mut">${PHOTO_IDS.has(d.id)?'İlham üçün foto (AI)':'İlham üçün eskiz'}</p><div style="width:100%;max-width:min(420px,52vh)">${pic(d)}</div><h1>${esc(d.n)}</h1><p class="mut">${SHAPES[d.shape]} · ${FINISHES[d.fin]}</p>${prices[d.id]?`<p class="shine" style="font-size:26px;font-weight:700">${esc(prices[d.id])} ₼</p>`:''}</div>`));
+  slides = slides.concat((fav.length||ph.length ? fav : DESIGNS.filter(d=>d.tag.includes('bakı'))).map(d=>`<div class="slide"><p class="mut">${PHOTO_IDS.has(d.id)?'İlham üçün foto (AI)':'İlham üçün eskiz'}</p><div style="width:100%;max-width:min(420px,52vh)">${pic(d)}</div><h1>${esc(d.n)}</h1><p class="mut">${SHAPES[d.shape]} · ${FINISHES[d.fin]}</p>${PHOTO_IDS.has(d.id)?`<button class="btn" data-try="${d.id}" style="max-width:320px">🤳 Əlimdə sına</button>`:''}${prices[d.id]?`<p class="shine" style="font-size:26px;font-weight:700">${esc(prices[d.id])} ₼</p>`:''}</div>`));
   const el = $('#show');
   el.innerHTML = `<header><b class="shine" style="font-size:20px">${esc(p.salon||p.name||'Kataloq')}</b><button class="x" id="shx" aria-label="Bağla">✕</button></header><div class="slides">${slides.join('')}</div><p class="mut" style="text-align:center;padding:8px 0 calc(env(safe-area-inset-bottom) + 14px)">‹ sürüşdürün ›</p>`;
   el.classList.add('on'); $('#shx').onclick = () => el.classList.remove('on');
